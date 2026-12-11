@@ -1,56 +1,67 @@
-L'ia du goat : index.html
-Un seul fichier à coller sur GitHub. Aucune clé, aucun serveur.
-
-Le code
-Copiez ce code avec le bouton Copier, collez-le dans un fichier index.html sur votre dépôt GitHub, et activez GitHub Pages. À la première question, une petite fenêtre Puter propose de créer un compte gratuit : c'est elle qui fournit l'IA, sans que vous payiez ni ayez de clé à gérer.
-
 <!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>L'ia du goat</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script src="https://js.puter.com/v2/"></script>
 <style>
-  :root{--bg:#0b0c10;--panel:#14161c;--line:#22252e;--text:#ececf1;--muted:#8b909c;--a1:#7c5cff;--a2:#00c2ff}
+  :root{--bg:#0e0f1a;--panel:#171932;--line:#2a2d4d;--text:#eef0ff;--muted:#9aa0c3;--a1:#8b7bff;--a2:#4cc9f0;--a3:#ff7ac6}
   *{box-sizing:border-box}
+  [hidden]{display:none!important}
   html,body{height:100%}
-  body{margin:0;display:flex;flex-direction:column;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-  header{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid var(--line)}
-  .logo{font-weight:700;font-size:18px;background:linear-gradient(90deg,var(--a1),var(--a2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  body{margin:0;display:flex;flex-direction:column;color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+    background:radial-gradient(900px 500px at 0% 0%,rgba(139,123,255,.20),transparent 60%),radial-gradient(800px 500px at 100% 100%,rgba(76,201,240,.14),transparent 60%),var(--bg)}
+  header{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid var(--line);backdrop-filter:blur(8px)}
+  .logo{font-weight:800;font-size:19px;letter-spacing:.2px;background:linear-gradient(90deg,var(--a1),var(--a3),var(--a2));-webkit-background-clip:text;background-clip:text;color:transparent}
   button{font:inherit;cursor:pointer}
-  #new{background:transparent;color:var(--muted);border:1px solid var(--line);border-radius:10px;padding:7px 12px;font-size:14px;transition:.15s}
-  #new:hover{color:var(--text);border-color:#3a3e4a}
+  #new{background:rgba(255,255,255,.03);color:var(--muted);border:1px solid var(--line);border-radius:10px;padding:7px 12px;font-size:14px;transition:.15s}
+  #new:hover{color:var(--text);border-color:var(--a1)}
   #chat{flex:1;overflow-y:auto;padding:24px 0 8px;scroll-behavior:smooth}
   .msg{max-width:780px;margin:0 auto;padding:10px 20px;display:flex;gap:14px}
   .msg.user{justify-content:flex-end}
-  .badge{width:30px;height:30px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:13px;font-weight:700;color:#fff;background:linear-gradient(135deg,var(--a1),var(--a2))}
-  .bubble{line-height:1.65;white-space:pre-wrap;word-wrap:break-word;min-width:0;font-size:15.5px}
-  .user .bubble{background:var(--panel);border:1px solid var(--line);padding:10px 16px;border-radius:18px 18px 4px 18px;max-width:85%}
-  .bubble.err{color:#ff8a8a}
+  .badge{width:32px;height:32px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:14px;font-weight:800;color:#fff;background:linear-gradient(135deg,var(--a1),var(--a3))}
+  .bubble{line-height:1.7;white-space:pre-wrap;word-wrap:break-word;min-width:0;font-size:15.5px}
+  .user .bubble{background:linear-gradient(135deg,rgba(139,123,255,.25),rgba(76,201,240,.15));border:1px solid var(--line);padding:10px 16px;border-radius:18px 18px 4px 18px;max-width:85%}
+  .bubble.err{color:#ff9b9b}
   .bubble h3,.bubble h4{margin:14px 0 4px;font-size:16px}
   .bubble a{color:var(--a2)}
-  .bubble code{background:#0a0b0f;border:1px solid var(--line);padding:1px 6px;border-radius:6px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13.5px}
-  .code{margin:10px 0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#0a0b0f}
+  .bubble code{background:#0b0c18;border:1px solid var(--line);padding:1px 6px;border-radius:6px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13.5px}
+  .math[data-d="1"]{display:block;margin:10px 0;overflow-x:auto}
+  .thumb{display:block;max-width:240px;max-height:240px;border-radius:12px;margin-bottom:8px}
+  .genimg{display:block;max-width:min(100%,460px);border-radius:14px;border:1px solid var(--line)}
+  .dl{display:inline-block;margin-top:8px;font-size:13px}
+  .code{margin:10px 0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#0b0c18}
   .codebar{display:flex;justify-content:space-between;align-items:center;padding:6px 12px;background:var(--panel);font-size:12px;color:var(--muted)}
   .copy{background:transparent;border:0;color:var(--muted);font-size:12px;padding:2px 6px;border-radius:6px}
-  .copy:hover{color:var(--text);background:#22252e}
+  .copy:hover{color:var(--text);background:#2a2d4d}
   .code pre{margin:0;padding:12px 14px;overflow-x:auto;white-space:pre}
   .code pre code{background:none;border:0;padding:0}
-  .dots i{display:inline-block;width:7px;height:7px;margin-right:4px;border-radius:50%;background:var(--muted);animation:b 1.2s infinite}
+  .dots i{display:inline-block;width:7px;height:7px;margin-right:4px;border-radius:50%;background:var(--a1);animation:b 1.2s infinite}
   .dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
   @keyframes b{0%,60%,100%{opacity:.25;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
-  .empty{text-align:center;margin-top:14vh;padding:0 20px}
-  .empty h2{font-size:30px;margin:0 0 6px;background:linear-gradient(90deg,var(--a1),var(--a2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .empty{text-align:center;margin-top:12vh;padding:0 20px}
+  .empty h2{font-size:32px;margin:0 0 6px;background:linear-gradient(90deg,var(--a1),var(--a3),var(--a2));-webkit-background-clip:text;background-clip:text;color:transparent}
   .empty p{color:var(--muted);margin:0 0 26px}
-  .chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;max-width:640px;margin:0 auto}
+  .chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;max-width:660px;margin:0 auto}
   .chip{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:14px;padding:10px 14px;font-size:14px;transition:.15s}
   .chip:hover{border-color:var(--a1);transform:translateY(-1px)}
-  .composer{max-width:780px;width:100%;margin:0 auto;padding:8px 20px 14px}
-  .box{display:flex;align-items:flex-end;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:8px 8px 8px 18px;transition:.15s}
-  .box:focus-within{border-color:var(--a1);box-shadow:0 0 0 3px #7c5cff22}
-  textarea{flex:1;resize:none;max-height:200px;background:transparent;color:var(--text);border:0;outline:none;font:inherit;font-size:15.5px;padding:8px 0;line-height:1.5}
-  #send{width:38px;height:38px;flex:none;border:0;border-radius:50%;background:linear-gradient(135deg,var(--a1),var(--a2));color:#fff;font-size:18px;font-weight:700}
+  .composer{max-width:780px;width:100%;margin:0 auto;padding:8px 16px 14px}
+  .preview{display:flex;align-items:center;gap:10px;margin:0 0 8px 6px}
+  .preview img{height:56px;border-radius:10px;border:1px solid var(--line)}
+  .preview button{background:var(--panel);border:1px solid var(--line);color:var(--muted);border-radius:50%;width:24px;height:24px;line-height:1}
+  .box{display:flex;align-items:flex-end;gap:2px;background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:6px 6px 6px 8px;transition:.15s}
+  .box:focus-within{border-color:var(--a1);box-shadow:0 0 0 3px rgba(139,123,255,.18)}
+  textarea{flex:1;min-width:0;resize:none;max-height:200px;background:transparent;color:var(--text);border:0;outline:none;font:inherit;font-size:15.5px;padding:8px 6px;line-height:1.5}
+  .ib{width:36px;height:36px;flex:none;border:0;border-radius:50%;background:transparent;color:var(--muted);display:grid;place-items:center;transition:.15s}
+  .ib:hover{color:var(--text);background:rgba(255,255,255,.06)}
+  .ib.on{color:#fff;background:linear-gradient(135deg,var(--a1),var(--a3))}
+  .ib.rec{color:#fff;background:#ff4d6d;animation:pulse 1.2s infinite}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,77,109,.5)}50%{box-shadow:0 0 0 8px rgba(255,77,109,0)}}
+  svg{display:block}
+  #send{width:38px;height:38px;flex:none;border:0;border-radius:50%;background:linear-gradient(135deg,var(--a1),var(--a2));color:#fff;display:grid;place-items:center;margin-left:2px}
   .hint{text-align:center;color:var(--muted);font-size:12px;margin:8px 0 0}
 </style>
 </head>
@@ -63,59 +74,86 @@ Copiez ce code avec le bouton Copier, collez-le dans un fichier index.html sur v
 <main id="chat"></main>
 
 <div class="composer">
+  <div id="preview" class="preview" hidden><img id="prevImg" alt=""><button id="prevX" title="Retirer la photo">×</button></div>
   <div class="box">
+    <button class="ib" id="attach" title="Envoyer une photo à analyser" aria-label="Envoyer une photo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg></button>
+    <button class="ib" id="imgmode" title="Mode générateur d'images" aria-label="Générer une image"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 17v4M17 19h4"/></svg></button>
     <textarea id="input" rows="1" placeholder="Pose ta question à L'ia du goat…"></textarea>
-    <button id="send" aria-label="Envoyer">↑</button>
+    <button class="ib" id="mic" title="Dicter (parler pour écrire)" aria-label="Dicter"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg></button>
+    <button class="ib" id="voice" title="Conversation vocale (l'IA te répond à voix haute)" aria-label="Conversation vocale"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4"/></svg></button>
+    <button id="send" aria-label="Envoyer"></button>
   </div>
-  <p class="hint">L'ia du goat peut se tromper. Vérifie les infos importantes.</p>
+  <p class="hint" id="hint"></p>
+  <input type="file" id="file" accept="image/*" hidden>
 </div>
 
 <script>
-const SYSTEM = "Tu es L'ia du goat, un assistant IA sympa, malin et direct. Tu réponds en français par défaut, sauf si l'utilisateur parle une autre langue.";
-
+const SYSTEM = "Tu es L'ia du goat, un assistant IA sympa, malin et direct. Tu réponds en français par défaut, sauf si l'utilisateur parle une autre langue. Pour les formules mathématiques, utilise la notation LaTeX avec \\( ... \\) en ligne et \\[ ... \\] pour les formules sur leur propre ligne. Tu respectes la loi : tu refuses poliment les demandes illégales ou dangereuses.";
+const HINT = "L'ia du goat peut se tromper. Vérifie les infos importantes. Propulsé par Puter.";
 const SUGGESTIONS = [
   "Explique-moi un sujet simplement",
   "Aide-moi à écrire un message",
   "Donne-moi des idées de projets",
   "Écris-moi un bout de code"
 ];
+const ICON_SEND = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
+const ICON_STOP = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>';
 
 const $ = id => document.getElementById(id);
-const chat = $("chat"), input = $("input"), sendBtn = $("send");
+const chat = $("chat"), input = $("input"), sendBtn = $("send"), hint = $("hint");
 let messages = JSON.parse(localStorage.getItem("goat_msgs") || "[]");
-let busy = false, stopped = false;
+let busy = false, stopped = false, attached = null, imgMode = false, voiceMode = false;
 
 const BT = String.fromCharCode(96);
 const FENCE = new RegExp(BT+BT+BT+"([\\w+-]*)\\n?([\\s\\S]*?)"+BT+BT+BT, "g");
 const INLINE = new RegExp(BT+"([^"+BT+"\\n]+)"+BT, "g");
+const MATH_BR = /\\\[([\s\S]+?)\\\]/g;
+const MATH_DD = /\$\$([\s\S]+?)\$\$/g;
+const MATH_PA = /\\\(([\s\S]+?)\\\)/g;
 
 function esc(s){ return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
 
 function md(text){
-  const blocks = [];
+  const blocks = [], maths = [];
   let t = esc(text);
   t = t.replace(FENCE, function(_, lang, code){
     blocks.push('<div class="code"><div class="codebar"><span>' + (lang || "code") + '</span><button class="copy">Copier</button></div><pre><code>' + code.replace(/\n$/, "") + '</code></pre></div>');
     return "%%BLOCK" + (blocks.length - 1) + "%%";
   });
   t = t.replace(INLINE, "<code>$1</code>");
+  function stash(d){ return function(_, x){ maths.push({x:x, d:d}); return "%%MATH" + (maths.length - 1) + "%%"; }; }
+  t = t.replace(MATH_BR, stash(1)).replace(MATH_DD, stash(1)).replace(MATH_PA, stash(0));
   t = t.replace(/^#{1,2} (.+)$/gm, "<h3>$1</h3>");
   t = t.replace(/^#{3,} (.+)$/gm, "<h4>$1</h4>");
   t = t.replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>");
   t = t.replace(/(^|[^*])\*([^*\n]+)\*/g, "$1<em>$2</em>");
   t = t.replace(/^[-*] (.+)$/gm, "• $1");
   t = t.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+  t = t.replace(/%%MATH(\d+)%%/g, function(_, i){
+    const m = maths[+i];
+    return '<span class="math" data-d="' + m.d + '" data-tex="' + m.x.replace(/"/g, "&quot;") + '">' + m.x + '</span>';
+  });
   t = t.replace(/\n?%%BLOCK(\d+)%%\n?/g, function(_, i){ return blocks[+i]; });
   return t;
 }
 
-function addMsg(role, text){
+function renderMath(el){
+  if(!window.katex) return;
+  el.querySelectorAll(".math").forEach(function(n){
+    try{ katex.render(n.dataset.tex, n, {displayMode: n.dataset.d === "1", throwOnError:false}); }catch(e){}
+  });
+}
+
+function addMsg(role, text, img){
   const d = document.createElement("div");
   d.className = "msg " + role;
   d.innerHTML = (role === "assistant" ? '<div class="badge">G</div>' : "") + '<div class="bubble"></div>';
   chat.appendChild(d);
   const b = d.querySelector(".bubble");
-  if(role === "user") b.textContent = text; else b.innerHTML = md(text);
+  if(role === "user"){
+    if(img){ const im = document.createElement("img"); im.className = "thumb"; im.src = img; b.appendChild(im); }
+    b.appendChild(document.createTextNode(text));
+  } else { b.innerHTML = md(text); renderMath(b); }
   chat.scrollTop = chat.scrollHeight;
   return b;
 }
@@ -125,7 +163,7 @@ function render(){
   if(!messages.length){
     const e = document.createElement("div");
     e.className = "empty";
-    e.innerHTML = "<h2>Salut, je suis L'ia du goat</h2><p>Que puis-je faire pour toi ?</p>";
+    e.innerHTML = "<h2>Salut, je suis L'ia du goat</h2><p>Écris, parle, envoie une photo ou crée une image.</p>";
     const chips = document.createElement("div");
     chips.className = "chips";
     SUGGESTIONS.forEach(function(s){
@@ -141,59 +179,227 @@ function render(){
   messages.forEach(function(m){ addMsg(m.role, m.content); });
 }
 
+function setStatus(t){ hint.textContent = t || HINT; }
 function setBusy(v){
   busy = v;
-  sendBtn.textContent = v ? "■" : "↑";
+  sendBtn.innerHTML = v ? ICON_STOP : ICON_SEND;
   sendBtn.setAttribute("aria-label", v ? "Arrêter" : "Envoyer");
 }
+function resize(){
+  input.style.height = "auto";
+  input.style.height = Math.min(input.scrollHeight, 200) + "px";
+}
 
+/* ---------- Photo ---------- */
+function fileToDataUrl(file){
+  return new Promise(function(resolve, reject){
+    const fr = new FileReader();
+    fr.onload = function(){
+      const im = new Image();
+      im.onload = function(){
+        const k = Math.min(1, 1280 / Math.max(im.width, im.height));
+        const w = Math.round(im.width * k), h = Math.round(im.height * k);
+        const c = document.createElement("canvas");
+        c.width = w; c.height = h;
+        c.getContext("2d").drawImage(im, 0, 0, w, h);
+        resolve(c.toDataURL("image/jpeg", 0.85));
+      };
+      im.onerror = reject;
+      im.src = fr.result;
+    };
+    fr.onerror = reject;
+    fr.readAsDataURL(file);
+  });
+}
+function clearAttach(){ attached = null; $("preview").hidden = true; $("file").value = ""; }
+$("attach").onclick = function(){ $("file").click(); };
+$("prevX").onclick = clearAttach;
+$("file").onchange = async function(){
+  const f = $("file").files[0];
+  if(!f) return;
+  try{
+    attached = await fileToDataUrl(f);
+    $("prevImg").src = attached;
+    $("preview").hidden = false;
+    if(imgMode) toggleImgMode();
+    input.focus();
+  }catch(e){ alert("Impossible de lire cette image."); }
+};
+
+/* ---------- Mode image ---------- */
+function toggleImgMode(){
+  imgMode = !imgMode;
+  $("imgmode").classList.toggle("on", imgMode);
+  input.placeholder = imgMode ? "Décris l'image à créer…" : "Pose ta question à L'ia du goat…";
+  if(imgMode) clearAttach();
+}
+$("imgmode").onclick = toggleImgMode;
+
+/* ---------- Voix : dictée + conversation ---------- */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null, listening = false, lastErr = "";
+
+function stopSpeaking(){ if("speechSynthesis" in window) speechSynthesis.cancel(); }
+
+function speak(text, done){
+  if(!("speechSynthesis" in window)){ if(done) done(); return; }
+  let clean = text.replace(FENCE, " (code) ").replace(INLINE, "$1")
+    .replace(MATH_BR, " (formule) ").replace(MATH_DD, " (formule) ").replace(MATH_PA, " (formule) ")
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").replace(/[*#_>]/g, "");
+  const parts = clean.match(/[^.!?\n]+[.!?]*/g) || [clean];
+  const chunks = [];
+  let cur = "";
+  parts.forEach(function(p){
+    if((cur + p).length > 180){ if(cur) chunks.push(cur); cur = p; } else cur += p;
+  });
+  if(cur.trim()) chunks.push(cur);
+  const voices = speechSynthesis.getVoices();
+  const fr = voices.find(function(v){ return v.lang && v.lang.toLowerCase().startsWith("fr"); });
+  speechSynthesis.cancel();
+  setStatus("Je parle… (clique sur l'icône vocale pour arrêter)");
+  chunks.forEach(function(c, i){
+    const u = new SpeechSynthesisUtterance(c);
+    u.lang = "fr-FR"; if(fr) u.voice = fr;
+    if(i === chunks.length - 1){ u.onend = u.onerror = function(){ if(done) done(); }; }
+    speechSynthesis.speak(u);
+  });
+  if(!chunks.length && done) done();
+}
+
+function startListening(onFinal){
+  if(!SR){ alert("La reconnaissance vocale n'est pas disponible sur ce navigateur. Utilise Google Chrome ou Edge."); voiceMode = false; $("voice").classList.remove("on"); return; }
+  rec = new SR();
+  rec.lang = "fr-FR"; rec.interimResults = true; rec.continuous = false;
+  const base = input.value ? input.value + " " : "";
+  let finalText = "";
+  lastErr = "";
+  rec.onresult = function(e){
+    let interim = "";
+    for(let i = e.resultIndex; i < e.results.length; i++){
+      const r = e.results[i];
+      if(r.isFinal) finalText += r[0].transcript; else interim += r[0].transcript;
+    }
+    input.value = (base + finalText + interim).trim();
+    resize();
+  };
+  rec.onerror = function(e){ lastErr = e.error; };
+  rec.onend = function(){
+    listening = false;
+    $("mic").classList.remove("rec");
+    if(lastErr === "not-allowed" || lastErr === "service-not-allowed"){
+      alert("Autorise le micro dans ton navigateur pour utiliser la voix.");
+      stopVoiceMode(); return;
+    }
+    if(onFinal) onFinal(finalText.trim());
+    else setStatus();
+  };
+  try{ rec.start(); listening = true; $("mic").classList.add("rec"); setStatus("Je t'écoute…"); }catch(e){}
+}
+
+$("mic").onclick = function(){
+  if(listening && rec){ rec.stop(); return; }
+  if(voiceMode) stopVoiceMode();
+  startListening(null);
+};
+
+function listenLoop(){
+  if(!voiceMode) return;
+  startListening(function(text){
+    if(!voiceMode) return;
+    if(text){ input.value = text; ask(); }
+    else setTimeout(listenLoop, 300);
+  });
+}
+function stopVoiceMode(){
+  voiceMode = false;
+  $("voice").classList.remove("on");
+  if(rec){ try{ rec.abort(); }catch(e){} }
+  stopSpeaking();
+  setStatus();
+}
+$("voice").onclick = function(){
+  if(voiceMode){ stopVoiceMode(); return; }
+  voiceMode = true;
+  $("voice").classList.add("on");
+  if(imgMode) toggleImgMode();
+  listenLoop();
+};
+
+/* ---------- Envoi ---------- */
 async function ask(){
   if(busy) return;
-  const text = input.value.trim();
-  if(!text) return;
-  input.value = ""; input.style.height = "auto";
+  let text = input.value.trim();
+  if(!text && !attached) return;
+  if(!text) text = "Décris et analyse cette photo.";
+  const photo = attached;
+  const generating = imgMode;
+  clearAttach();
+  input.value = ""; resize();
   if(!messages.length) chat.innerHTML = "";
-  messages.push({role:"user", content:text});
-  addMsg("user", text);
+  messages.push({role:"user", content:(photo ? "[Photo jointe] " : "") + text});
+  addMsg("user", text, photo);
   const bubble = addMsg("assistant", "");
   bubble.innerHTML = '<span class="dots"><i></i><i></i><i></i></span>';
   setBusy(true);
   stopped = false;
-  let full = "";
+  setStatus(generating ? "Je dessine…" : "Je réfléchis…");
+  let full = "", ok = false;
 
   try{
-    const history = [{role:"system", content:SYSTEM}].concat(messages.slice(-30));
-    const stream = await puter.ai.chat(history, {stream:true});
-    for await (const part of stream){
-      if(stopped) break;
-      if(part && part.text){
-        full += part.text;
-        bubble.innerHTML = md(full);
-        chat.scrollTop = chat.scrollHeight;
+    if(generating){
+      const img = await puter.ai.txt2img(text);
+      bubble.innerHTML = "";
+      img.className = "genimg";
+      bubble.appendChild(img);
+      const a = document.createElement("a");
+      a.href = img.src; a.download = "image-goat.png"; a.className = "dl"; a.textContent = "Télécharger l'image";
+      bubble.appendChild(a);
+      messages.push({role:"assistant", content:"[Image générée : " + text + "]"});
+      ok = true;
+    } else {
+      let stream;
+      if(photo){
+        const ctx = messages.slice(-7, -1).map(function(m){ return (m.role === "user" ? "Utilisateur" : "Assistant") + " : " + m.content; }).join("\n");
+        const prompt = SYSTEM + "\n\n" + (ctx ? "Début de la conversation :\n" + ctx + "\n\n" : "") + "L'utilisateur t'envoie une photo avec ce message : " + text;
+        stream = await puter.ai.chat(prompt, photo, false, {stream:true});
+      } else {
+        const history = [{role:"system", content:SYSTEM}].concat(messages.slice(-30));
+        stream = await puter.ai.chat(history, {stream:true});
       }
+      for await (const part of stream){
+        if(stopped) break;
+        if(part && part.text){
+          full += part.text;
+          bubble.innerHTML = md(full);
+          renderMath(bubble);
+          chat.scrollTop = chat.scrollHeight;
+        }
+      }
+      if(full){ messages.push({role:"assistant", content: full}); ok = true; }
+      else if(stopped){ messages.pop(); render(); }
+      else { messages.push({role:"assistant", content:"(réponse vide)"}); bubble.textContent = "(réponse vide)"; }
     }
-    if(full){ messages.push({role:"assistant", content: full}); }
-    else if(stopped){ messages.pop(); render(); }
-    else { messages.push({role:"assistant", content:"(réponse vide)"}); bubble.textContent = "(réponse vide)"; }
   }catch(err){
     const msg = (err && (err.message || (err.error && err.error.message))) || "Connexion impossible. Réessaie.";
     bubble.classList.add("err");
     bubble.textContent = "⚠️ " + msg;
     messages.pop();
+    if(voiceMode) stopVoiceMode();
   }
-  localStorage.setItem("goat_msgs", JSON.stringify(messages));
+  try{ localStorage.setItem("goat_msgs", JSON.stringify(messages)); }catch(e){}
   setBusy(false);
-  input.focus();
+  setStatus();
+  if(voiceMode){
+    if(ok && full && !stopped) speak(full, function(){ setStatus(); if(voiceMode) listenLoop(); });
+    else listenLoop();
+  } else input.focus();
 }
 
-sendBtn.onclick = function(){ if(busy) stopped = true; else ask(); };
+sendBtn.onclick = function(){ if(busy){ stopped = true; stopSpeaking(); } else ask(); };
 input.addEventListener("keydown", function(e){
   if(e.key === "Enter" && !e.shiftKey){ e.preventDefault(); ask(); }
 });
-input.addEventListener("input", function(){
-  input.style.height = "auto";
-  input.style.height = Math.min(input.scrollHeight, 200) + "px";
-});
+input.addEventListener("input", resize);
 chat.addEventListener("click", function(e){
   if(e.target.classList.contains("copy")){
     const code = e.target.closest(".code").querySelector("code").innerText;
@@ -204,10 +410,13 @@ chat.addEventListener("click", function(e){
 });
 $("new").onclick = function(){
   stopped = true;
-  messages = []; localStorage.removeItem("goat_msgs"); render();
+  if(voiceMode) stopVoiceMode();
+  messages = []; localStorage.removeItem("goat_msgs"); clearAttach(); render();
 };
+
+setBusy(false);
+setStatus();
 render();
 </script>
 </body>
 </html>
-Copy
