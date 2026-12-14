@@ -1,489 +1,241 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mon IA — Illimitée</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    
-    body {
-      background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
-      color: #e8e8e8;
-      height: 100vh;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-    }
-
-    header {
-      padding: 14px 18px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: rgba(0,0,0,0.35);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid rgba(255,255,255,0.08);
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    header h1 {
-      font-size: 1.3rem;
-      background: linear-gradient(90deg, #a78bfa, #f472b6, #60a5fa);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      font-weight: 700;
-    }
-
-    .controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-
-    .btn {
-      font-size: 0.82rem;
-      background: rgba(255,255,255,0.08);
-      color: #e0e0e0;
-      border: 1px solid rgba(255,255,255,0.12);
-      padding: 7px 14px;
-      border-radius: 999px;
-      cursor: pointer;
-      transition: 0.2s;
-    }
-    .btn:hover { background: rgba(255,255,255,0.15); }
-    .btn.active {
-      background: linear-gradient(90deg, #7c3aed, #db2777);
-      border-color: transparent;
-      color: white;
-    }
-
-    #chat {
-      flex: 1;
-      overflow-y: auto;
-      padding: 20px 16px;
-      max-width: 860px;
-      width: 100%;
-      margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .welcome {
-      text-align: center;
-      margin: auto;
-      padding: 20px;
-    }
-    .welcome h2 {
-      font-size: 2rem;
-      background: linear-gradient(90deg, #c4b5fd, #f9a8d4, #93c5fd);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      margin-bottom: 12px;
-      font-weight: 800;
-    }
-    .welcome p { color: #b0b0b0; line-height: 1.5; }
-
-    .msg {
-      padding: 14px 18px;
-      border-radius: 18px;
-      line-height: 1.55;
-      max-width: 85%;
-      white-space: pre-wrap;
-      word-wrap: break-word;
-      animation: fadeIn 0.25s ease;
-    }
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    .user {
-      background: linear-gradient(135deg, #4f46e5, #7c3aed);
-      align-self: flex-end;
-      color: white;
-      border-bottom-right-radius: 6px;
-    }
-    .ai {
-      background: rgba(255,255,255,0.07);
-      align-self: flex-start;
-      border: 1px solid rgba(255,255,255,0.1);
-      border-bottom-left-radius: 6px;
-    }
-    .ai img {
-      max-width: 100%;
-      border-radius: 14px;
-      margin-top: 10px;
-      display: block;
-    }
-
-    footer {
-      padding: 14px 16px 18px;
-      max-width: 860px;
-      width: 100%;
-      margin: 0 auto;
-    }
-    .bar {
-      display: flex;
-      gap: 10px;
-      background: rgba(0,0,0,0.35);
-      backdrop-filter: blur(10px);
-      padding: 10px 14px;
-      border-radius: 999px;
-      border: 1px solid rgba(255,255,255,0.12);
-      align-items: center;
-    }
-    input {
-      flex: 1;
-      background: transparent;
-      border: none;
-      color: white;
-      font-size: 1.05rem;
-      outline: none;
-      padding: 4px 8px;
-    }
-    input::placeholder { color: #9ca3af; }
-
-    .ico {
-      background: linear-gradient(135deg, #6366f1, #a855f7);
-      color: white;
-      border: none;
-      border-radius: 50%;
-      width: 42px;
-      height: 42px;
-      cursor: pointer;
-      font-size: 1.15rem;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: 0.15s;
-    }
-    .ico:hover {
-      transform: scale(1.06);
-      box-shadow: 0 0 18px rgba(168, 85, 247, 0.45);
-    }
-    .recording {
-      background: linear-gradient(135deg, #ef4444, #f97316) !important;
-      animation: pulse 1.2s infinite;
-    }
-    @keyframes pulse {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.5); }
-      50% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
-    }
-
-    .hint {
-      text-align: center;
-      font-size: 0.78rem;
-      color: #9ca3af;
-      margin-top: 10px;
-    }
-
-    /* Modal Règles */
-    .modal {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,0.7);
-      backdrop-filter: blur(6px);
-      z-index: 100;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
-    .modal.open { display: flex; }
-    .modal-content {
-      background: #1e1b2e;
-      border: 1px solid rgba(255,255,255,0.12);
-      border-radius: 20px;
-      padding: 24px;
-      max-width: 560px;
-      width: 100%;
-      max-height: 80vh;
-      overflow-y: auto;
-    }
-    .modal-content h3 {
-      margin-bottom: 12px;
-      background: linear-gradient(90deg, #a78bfa, #f472b6);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-    .modal-content textarea {
-      width: 100%;
-      height: 220px;
-      background: #13111c;
-      border: 1px solid rgba(255,255,255,0.1);
-      border-radius: 12px;
-      color: #e0e0e0;
-      padding: 14px;
-      font-size: 0.95rem;
-      line-height: 1.5;
-      resize: vertical;
-      outline: none;
-    }
-    .modal-actions {
-      display: flex;
-      gap: 10px;
-      margin-top: 16px;
-      justify-content: flex-end;
-    }
-
-    #chat::-webkit-scrollbar { width: 6px; }
-    #chat::-webkit-scrollbar-thumb {
-      background: rgba(255,255,255,0.15);
-      border-radius: 10px;
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mini-ia — une IA codée de A à Z</title>
+<style>
+:root{--bg:#0f1220;--card:#181c30;--txt:#e8eaf6;--mut:#8b91b8;--acc:#7c9cff;--acc2:#ff7ccf;--ok:#5fe3a1}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;padding:16px}
+main{max-width:900px;margin:auto}
+h1{margin:.2em 0;font-size:1.8rem}
+h1 span{background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--mut);margin-bottom:16px}
+.card{background:var(--card);border-radius:14px;padding:16px;margin-bottom:16px}
+h2{margin:0 0 10px;font-size:1.05rem}
+textarea,input{width:100%;background:#0f1220;color:var(--txt);border:1px solid #2a3050;border-radius:8px;padding:10px;font:inherit}
+textarea{min-height:130px;resize:vertical}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
+.row label{flex:1;min-width:110px;font-size:.85rem;color:var(--mut)}
+button{border:0;border-radius:8px;padding:10px 18px;font:inherit;font-weight:600;cursor:pointer;background:linear-gradient(90deg,var(--acc),var(--acc2));color:#0f1220}
+button.sec{background:#2a3050;color:var(--txt)}
+button:disabled{opacity:.4;cursor:not-allowed}
+canvas{width:100%;height:220px;background:#0f1220;border-radius:8px;display:block}
+.legend{font-size:.85rem;color:var(--mut);margin-top:6px}
+.legend b.a{color:var(--acc)}.legend b.b{color:var(--acc2)}
+#status{color:var(--ok);margin:10px 0 0;font-size:.9rem;min-height:1.4em}
+.out{white-space:pre-wrap;background:#0f1220;border-radius:8px;padding:12px;min-height:90px;font-family:ui-monospace,Menlo,monospace;font-size:.95rem}
+.warn{color:var(--mut);font-size:.85rem;margin-top:8px}
+</style>
 </head>
 <body>
-  <header>
-    <h1>Mon IA</h1>
-    <div class="controls">
-      <button id="rules-btn" class="btn">⚙️ Règles</button>
-      <button id="voice-toggle" class="btn active">🔊 Voix : ON</button>
-      <button id="clear-btn" class="btn">🗑️ Vider</button>
-    </div>
-  </header>
+<main>
+<h1>🧠 <span>mini-ia</span> v0.2</h1>
+<div class="sub">Une IA de langage codée de A à Z, qui s'entraîne ici, dans ton navigateur. Aucun serveur.</div>
 
-  <main id="chat">
-    <div class="welcome" id="welcome">
-      <h2>Salut, je suis ton IA</h2>
-      <p>
-        Parle à voix haute ou écris.<br>
-        Dis « Dessine un chat cyberpunk » pour générer une image.<br>
-        Clique sur <strong>Règles</strong> pour changer ma personnalité.
-      </p>
-    </div>
-  </main>
+<div class="card">
+<h2>1. Texte d'entraînement</h2>
+<textarea id="corpus" spellcheck="false">Le soleil se lève sur la mer et les vagues brillent comme de l'or. Les pêcheurs préparent leurs filets pendant que les oiseaux tournent dans le ciel. Un vieux marin raconte qu'autrefois la mer était plus calme et que les poissons étaient plus nombreux. Les enfants courent sur la plage et ramassent des coquillages de toutes les couleurs.
+La nuit tombe doucement sur la ville. Les lumières s'allument une à une dans les fenêtres. Dans la petite rue, un chat traverse la route et disparaît derrière un mur. Le boulanger prépare le pain pour le lendemain matin, et l'odeur chaude se répand dans tout le quartier.
+Apprendre est un voyage qui ne finit jamais. Chaque jour, on découvre une idée nouvelle, un mot nouveau, une façon différente de regarder le monde. Il faut de la patience, de la curiosité et du courage pour avancer petit à petit. Rien ne se construit en un jour, mais chaque petite étape compte.
+Une intelligence artificielle apprend à partir d'exemples. Elle lit beaucoup de textes, elle repère des motifs, et elle essaie de deviner la suite. Au début, elle se trompe presque tout le temps. Puis, à force de s'entraîner, ses erreurs deviennent plus petites et ses réponses plus justes.
+Dans la forêt, le vent fait danser les feuilles. Un ruisseau coule entre les pierres et chante une chanson très ancienne. Le renard s'arrête, écoute, puis repart sans bruit sous les grands arbres. Le matin, la brume enveloppe les collines et le monde semble endormi.
+La montagne est haute et le chemin est long, mais le randonneur marche d'un pas régulier. Il respire l'air frais, regarde les sommets blancs et pense à la vallée qu'il a quittée. Quand il arrive enfin au sommet, il sourit : la vue est magnifique et la fatigue a disparu.
+Le marché du village est plein de couleurs. Les fruits sont rouges, jaunes et verts, les fleurs sentent bon, et les marchands appellent les passants avec de grands sourires. On y trouve du fromage, du miel, du pain et des histoires que l'on raconte en attendant son tour.
+Les étoiles brillent au-dessus du désert. Le voyageur allume un feu, mange un peu de pain et regarde le ciel immense. Il pense à sa maison, à sa famille, et à tous les chemins qu'il reste à parcourir. Demain, il marchera encore vers l'horizon.</textarea>
+<div class="warn">Colle ici n'importe quel texte (plus il est long, mieux l'IA apprend). Elle apprendra son style.</div>
+</div>
 
-  <footer>
-    <div class="bar">
-      <input type="text" id="prompt" placeholder="Écris ou clique sur le micro..." autocomplete="off" />
-      <button id="mic-btn" class="ico" title="Parler">🎤</button>
-      <button id="send-btn" class="ico" title="Envoyer">➤</button>
-    </div>
-    <div class="hint" id="mic-status">100 % gratuit • Pollinations • Aucune clé requise</div>
-  </footer>
+<div class="card">
+<h2>2. Entraînement</h2>
+<div class="row">
+<label>Étapes<input id="steps" type="number" value="4000" min="100"></label>
+<label>Vitesse (lr)<input id="lr" type="number" value="0.005" step="0.001"></label>
+<label>Neurones cachés<input id="hid" type="number" value="128" min="16" max="512"></label>
+<label>Contexte (caractères)<input id="ctx" type="number" value="8" min="2" max="24"></label>
+</div>
+<div class="row" style="margin-top:12px">
+<button id="btnTrain">▶ Entraîner</button>
+<button id="btnStop" class="sec" disabled>⏹ Stop</button>
+</div>
+<div id="status"></div>
+<canvas id="chart" width="840" height="220" style="margin-top:10px"></canvas>
+<div class="legend"><b class="a">━ perte d'entraînement</b> &nbsp; <b class="b">━ perte de validation</b> (si elle remonte, l'IA apprend par cœur)</div>
+</div>
 
-  <!-- Modal Règles -->
-  <div class="modal" id="rules-modal">
-    <div class="modal-content">
-      <h3>Tes règles (System Prompt)</h3>
-      <p style="color:#9ca3af; font-size:0.9rem; margin-bottom:12px;">
-        C’est ici que tu définis qui je suis et comment je dois répondre.
-      </p>
-      <textarea id="system-prompt">Tu es mon IA personnelle. Tu réponds toujours en français de façon claire, utile et naturelle. Tu es direct, intelligent et un peu cool. Tu m'aides vraiment.</textarea>
-      <div class="modal-actions">
-        <button class="btn" id="cancel-rules">Annuler</button>
-        <button class="btn active" id="save-rules">Enregistrer</button>
-      </div>
-    </div>
-  </div>
+<div class="card">
+<h2>3. Génération</h2>
+<div class="row">
+<label style="flex:3">Début du texte<input id="prompt" value="Le "></label>
+<label>Longueur<input id="len" type="number" value="300"></label>
+<label>Créativité<input id="temp" type="number" value="0.8" step="0.1" min="0.1" max="2"></label>
+<button id="btnGen" disabled>✨ Générer</button>
+</div>
+<div class="out" id="out">Entraîne d'abord l'IA, puis clique sur Générer.</div>
+</div>
+<div class="warn">v0.2 — autograd manuel + réseau MLP, tout en JavaScript. Prochaine étape : l'attention (Transformer).</div>
+</main>
 
-  <script>
-    const $ = id => document.getElementById(id);
+<script>
+// ==CORE==
+// ---------- Tokenizer : texte <-> nombres ----------
+class Tokenizer {
+  constructor(text){ this.chars=[...new Set(text)].sort(); this.stoi={}; this.chars.forEach((c,i)=>this.stoi[c]=i); }
+  get size(){ return this.chars.length; }
+  encode(s){ const r=[]; for(const c of s) if(c in this.stoi) r.push(this.stoi[c]); return r; }
+  decode(ids){ return ids.map(i=>this.chars[i]).join(''); }
+}
 
-    let speakOn = true;
-    let recording = false;
-    let rec = null;
-    let systemPrompt = localStorage.getItem("myai_system") || $("system-prompt").value;
-    $("system-prompt").value = systemPrompt;
+// ---------- Modèle : embeddings -> couche cachée (tanh) -> sortie ----------
+function randn(){ let u=0,v=0; while(!u)u=Math.random(); while(!v)v=Math.random(); return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v); }
+function mk(n,scale){ const a=new Float32Array(n); for(let i=0;i<n;i++)a[i]=randn()*scale; return a; }
 
-    let msgs = [
-      { role: "system", content: systemPrompt }
-    ];
+class Model {
+  constructor(V,T,D,H){
+    Object.assign(this,{V,T,D,H});
+    this.p={E:mk(V*D,0.1),W1:mk(T*D*H,Math.sqrt(1/(T*D))),b1:new Float32Array(H),W2:mk(H*V,Math.sqrt(1/H)),b2:new Float32Array(V)};
+    this.g={}; this.m={}; this.v={}; this.t=0;
+    for(const k in this.p){ this.g[k]=new Float32Array(this.p[k].length); this.m[k]=new Float32Array(this.p[k].length); this.v[k]=new Float32Array(this.p[k].length); }
+  }
+  numParams(){ let n=0; for(const k in this.p) n+=this.p[k].length; return n; }
 
-    // ===== Boutons header =====
-    $("voice-toggle").onclick = () => {
-      speakOn = !speakOn;
-      $("voice-toggle").textContent = speakOn ? "🔊 Voix : ON" : "🔇 Voix : OFF";
-      $("voice-toggle").classList.toggle("active", speakOn);
-      if (!speakOn) speechSynthesis.cancel();
-    };
-
-    $("clear-btn").onclick = () => {
-      speechSynthesis.cancel();
-      msgs = [{ role: "system", content: systemPrompt }];
-      $("chat").innerHTML = "";
-      const welcome = document.createElement("div");
-      welcome.className = "welcome";
-      welcome.id = "welcome";
-      welcome.innerHTML = `
-        <h2>Salut, je suis ton IA</h2>
-        <p>Parle à voix haute ou écris.<br>Dis « Dessine un chat cyberpunk » pour générer une image.<br>Clique sur <strong>Règles</strong> pour changer ma personnalité.</p>
-      `;
-      $("chat").appendChild(welcome);
-    };
-
-    // ===== Modal Règles =====
-    $("rules-btn").onclick = () => $("rules-modal").classList.add("open");
-    $("cancel-rules").onclick = () => $("rules-modal").classList.remove("open");
-    $("save-rules").onclick = () => {
-      systemPrompt = $("system-prompt").value.trim() || systemPrompt;
-      localStorage.setItem("myai_system", systemPrompt);
-      msgs[0] = { role: "system", content: systemPrompt };
-      $("rules-modal").classList.remove("open");
-      alert("Règles enregistrées !");
-    };
-
-    // ===== Synthèse vocale =====
-    function speak(txt, restartMic = false) {
-      if (!speakOn || !window.speechSynthesis) {
-        if (restartMic && rec) try { rec.start(); } catch(e) {}
-        return;
-      }
-      speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(txt.replace(/[#*`_~]/g, "").replace(/\n+/g, ". "));
-      u.lang = "fr-FR";
-      u.rate = 1.05;
-      u.onend = () => { if (restartMic && rec) try { rec.start(); } catch(e) {} };
-      speechSynthesis.speak(u);
+  // X : Int32Array (B*T). Renvoie les probabilités (B*V) + cache pour la rétropropagation.
+  forward(X,B){
+    const {V,T,D,H}=this, {E,W1,b1,W2,b2}=this.p, TD=T*D;
+    const emb=new Float32Array(B*TD), h=new Float32Array(B*H), probs=new Float32Array(B*V);
+    for(let b=0;b<B;b++){
+      for(let t=0;t<T;t++){ const o=X[b*T+t]*D; for(let d=0;d<D;d++) emb[b*TD+t*D+d]=E[o+d]; }
+      for(let j=0;j<H;j++) h[b*H+j]=b1[j];
+      for(let i=0;i<TD;i++){ const e=emb[b*TD+i]; if(e===0)continue; const r=i*H; for(let j=0;j<H;j++) h[b*H+j]+=e*W1[r+j]; }
+      for(let j=0;j<H;j++) h[b*H+j]=Math.tanh(h[b*H+j]);
+      for(let v=0;v<V;v++) probs[b*V+v]=b2[v];
+      for(let j=0;j<H;j++){ const hv=h[b*H+j], r=j*V; for(let v=0;v<V;v++) probs[b*V+v]+=hv*W2[r+v]; }
+      let mx=-Infinity; for(let v=0;v<V;v++) mx=Math.max(mx,probs[b*V+v]);
+      let s=0; for(let v=0;v<V;v++){ const e=Math.exp(probs[b*V+v]-mx); probs[b*V+v]=e; s+=e; }
+      for(let v=0;v<V;v++) probs[b*V+v]/=s;
     }
+    return {emb,h,probs};
+  }
 
-    // ===== Affichage message =====
-    function addMsg(txt, sender) {
-      const welcome = $("welcome");
-      if (welcome) welcome.remove();
+  loss(X,Y,B){
+    const {probs}=this.forward(X,B); let l=0;
+    for(let b=0;b<B;b++) l-=Math.log(probs[b*this.V+Y[b]]+1e-9);
+    return l/B;
+  }
 
-      const div = document.createElement("div");
-      div.className = `msg ${sender}`;
-      div.textContent = txt;
-      $("chat").appendChild(div);
-      $("chat").scrollTop = $("chat").scrollHeight;
-      return div;
+  // Un pas d'entraînement : avant, perte, arrière, Adam
+  trainStep(X,Y,B,lr){
+    const {V,T,D,H}=this, TD=T*D, {E,W1,W2}=this.p, g=this.g;
+    for(const k in g) g[k].fill(0);
+    const {emb,h,probs}=this.forward(X,B);
+    let loss=0;
+    const dh=new Float32Array(H), demb=new Float32Array(TD), dl=new Float32Array(V);
+    for(let b=0;b<B;b++){
+      loss-=Math.log(probs[b*V+Y[b]]+1e-9);
+      for(let v=0;v<V;v++) dl[v]=(probs[b*V+v]-(v===Y[b]?1:0))/B;
+      dh.fill(0);
+      for(let v=0;v<V;v++) g.b2[v]+=dl[v];
+      for(let j=0;j<H;j++){ const hv=h[b*H+j], r=j*V; let s=0; for(let v=0;v<V;v++){ g.W2[r+v]+=hv*dl[v]; s+=dl[v]*W2[r+v]; } dh[j]=s*(1-hv*hv); }
+      for(let j=0;j<H;j++) g.b1[j]+=dh[j];
+      demb.fill(0);
+      for(let i=0;i<TD;i++){ const e=emb[b*TD+i], r=i*H; let s=0; for(let j=0;j<H;j++){ g.W1[r+j]+=e*dh[j]; s+=dh[j]*W1[r+j]; } demb[i]=s; }
+      for(let t=0;t<T;t++){ const o=X[b*T+t]*D; for(let d=0;d<D;d++) g.E[o+d]+=demb[t*D+d]; }
     }
+    // Adam
+    this.t++; const b1=0.9,b2=0.999,c1=1-Math.pow(b1,this.t),c2=1-Math.pow(b2,this.t);
+    for(const k in this.p){ const p=this.p[k],gr=g[k],m=this.m[k],v=this.v[k];
+      for(let i=0;i<p.length;i++){ m[i]=b1*m[i]+(1-b1)*gr[i]; v[i]=b2*v[i]+(1-b2)*gr[i]*gr[i]; p[i]-=lr*(m[i]/c1)/(Math.sqrt(v[i]/c2)+1e-8); } }
+    return loss/B;
+  }
 
-    // ===== Envoi =====
-    async function send(fromVoice = false) {
-      const txt = $("prompt").value.trim();
-      if (!txt) return;
-
-      speechSynthesis.cancel();
-      $("prompt").value = "";
-      addMsg(txt, "user");
-
-      // === Génération d'image ===
-      if (/^(génère|genere|crée|cree|dessine|fais|montre|image|photo).*?(image|photo|dessin|illustration)/i.test(txt) ||
-          /dessine|génère une image|crée une image|fais une image|montre moi/i.test(txt)) {
-
-        const bubble = addMsg("🎨 Création de l'image...", "ai");
-        let imagePrompt = txt
-          .replace(/^(génère|genere|crée|cree|dessine|fais|montre|image|photo)\s*/i, "")
-          .replace(/(une|un|des|l'|la|le)\s*(image|photo|dessin|illustration)/i, "")
-          .trim() || txt;
-
-        const seed = Math.floor(Math.random() * 999999);
-        const imgUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(imagePrompt)}?width=768&height=768&seed=${seed}&nologo=true&enhance=true`;
-
-        const img = document.createElement("img");
-        img.src = imgUrl;
-        img.alt = imagePrompt;
-        img.onload = () => {
-          bubble.textContent = "Voici ton image :";
-          bubble.appendChild(img);
-          speak("Voici ton image.", fromVoice);
-        };
-        img.onerror = () => {
-          bubble.textContent = "Erreur lors de la génération de l'image.";
-        };
-        return;
-      }
-
-      // === Chat texte (Pollinations) ===
-      const bubble = addMsg("...", "ai");
-      msgs.push({ role: "user", content: txt });
-
-      try {
-        // On envoie le system + les derniers messages
-        const payload = {
-          messages: msgs.slice(-12), // on garde un peu d'historique
-          model: "openai",
-          seed: Math.floor(Math.random() * 99999)
-        };
-
-        const res = await fetch("https://text.pollinations.ai/", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload)
-        });
-
-        if (!res.ok) throw new Error("Erreur réseau");
-
-        let reply = await res.text();
-        // parfois Pollinations renvoie du JSON, on nettoie
-        try {
-          const json = JSON.parse(reply);
-          if (json.choices && json.choices[0]) {
-            reply = json.choices[0].message?.content || reply;
-          }
-        } catch(e) {}
-
-        reply = reply.trim();
-        bubble.textContent = reply || "Je n'ai pas de réponse.";
-        msgs.push({ role: "assistant", content: reply });
-        speak(reply, fromVoice);
-      } catch (err) {
-        console.error(err);
-        bubble.textContent = "Erreur : impossible de contacter l'IA pour le moment. Réessaie.";
-      }
+  generate(startIds,n,temp,padId=0){
+    const ids=[...startIds], T=this.T, V=this.V;
+    for(let k=0;k<n;k++){
+      let c=ids.slice(-T); while(c.length<T) c.unshift(padId);
+      const {probs}=this.forward(Int32Array.from(c),1);
+      // température : p^(1/temp), puis renormalisation
+      const w=new Float64Array(V); let s=0;
+      for(let v=0;v<V;v++){ w[v]=Math.pow(probs[v]+1e-12,1/temp); s+=w[v]; }
+      let r=Math.random()*s, pick=V-1;
+      for(let v=0;v<V;v++){ r-=w[v]; if(r<=0){pick=v;break;} }
+      ids.push(pick);
     }
+    return ids;
+  }
+}
 
-    // ===== Boutons =====
-    $("send-btn").onclick = () => send(false);
-    $("prompt").onkeydown = e => {
-      if (e.key === "Enter" && !e.shiftKey) {
-        e.preventDefault();
-        send(false);
-      }
-    };
+// ---------- Données : fenêtres (contexte -> caractère suivant) ----------
+function makeData(ids,T){
+  const n=ids.length-T, X=new Int32Array(n*T), Y=new Int32Array(n);
+  for(let i=0;i<n;i++){ for(let t=0;t<T;t++) X[i*T+t]=ids[i+t]; Y[i]=ids[i+T]; }
+  return {X,Y,n};
+}
+function batch(data,T,B,idxs){
+  const X=new Int32Array(B*T), Y=new Int32Array(B);
+  for(let b=0;b<B;b++){ const i=idxs[b]; for(let t=0;t<T;t++) X[b*T+t]=data.X[i*T+t]; Y[b]=data.Y[i]; }
+  return {X,Y};
+}
+// ==/CORE==
 
-    // ===== Micro =====
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (SpeechRecognition) {
-      rec = new SpeechRecognition();
-      rec.lang = "fr-FR";
-      rec.interimResults = true;
-      rec.continuous = false;
+// ---------- Interface ----------
+const $=id=>document.getElementById(id);
+let tok=null, model=null, running=false, stopFlag=false;
+const trainL=[], valL=[];
 
-      $("mic-btn").onclick = () => {
-        speechSynthesis.cancel();
-        if (recording) {
-          rec.stop();
-        } else {
-          try { rec.start(); } catch(e) {}
-        }
-      };
+function drawChart(){
+  const cv=$('chart'), c=cv.getContext('2d'), W=cv.width, Hh=cv.height;
+  c.clearRect(0,0,W,Hh);
+  const all=[...trainL.map(p=>p[1]),...valL.map(p=>p[1])]; if(!all.length) return;
+  const maxY=Math.min(Math.max(...all),6), maxX=Math.max(trainL[trainL.length-1][0],1), pad=28;
+  const X=x=>pad+x/maxX*(W-pad-8), Y=y=>Hh-pad-Math.min(y,maxY)/maxY*(Hh-pad-8);
+  c.strokeStyle='#2a3050'; c.fillStyle='#8b91b8'; c.font='12px sans-serif'; c.lineWidth=1;
+  for(let i=0;i<=4;i++){ const y=maxY*i/4; c.beginPath(); c.moveTo(pad,Y(y)); c.lineTo(W-8,Y(y)); c.stroke(); c.fillText(y.toFixed(1),0,Y(y)+4); }
+  const line=(arr,col)=>{ c.strokeStyle=col; c.lineWidth=2; c.beginPath(); arr.forEach((p,i)=>i?c.lineTo(X(p[0]),Y(p[1])):c.moveTo(X(p[0]),Y(p[1]))); c.stroke(); };
+  line(trainL,'#7c9cff'); line(valL,'#ff7ccf');
+}
 
-      rec.onstart = () => {
-        recording = true;
-        $("mic-btn").classList.add("recording");
-        $("mic-status").textContent = "🎙️ Je t'écoute...";
-      };
+function generate(){
+  if(!model) return;
+  const pad=tok.stoi[' ']??0;
+  const ids=model.generate(tok.encode($('prompt').value),parseInt($('len').value)||200,Math.max(0.1,parseFloat($('temp').value)||0.8),pad);
+  $('out').textContent=tok.decode(ids);
+}
 
-      rec.onresult = (e) => {
-        let t = "";
-        for (let i = e.resultIndex; i < e.results.length; i++) {
-          t += e.results[i][0].transcript;
-        }
-        $("prompt").value = t;
-        if (e.results[e.results.length - 1].isFinal) {
-          send(true);
-        }
-      };
-
-      rec.onerror = (e) => {
-        recording = false;
-        $("mic-btn").classList.remove("recording");
-        $("mic-status").textContent = "Micro : " + e.error;
-        setTimeout(() => {
-          $("mic-status").textContent = "100 % gratuit • Pollinations • Aucune clé requise";
-        }, 3000);
-      };
-
-      rec.onend = () => {
-        recording = false;
-        $("mic-btn").classList.remove("recording");
-        $("mic-status").textContent = "100 % gratuit • Pollinations • Aucune clé requise";
-      };
-    } else {
-      $("mic-btn").style.display = "none";
+async function train(){
+  const text=$('corpus').value;
+  if(text.length<100){ $('status').textContent='⚠️ Texte trop court (100 caractères minimum).'; return; }
+  const T=Math.max(2,parseInt($('ctx').value)||8), H=parseInt($('hid').value)||128;
+  const steps=parseInt($('steps').value)||4000, lr=parseFloat($('lr').value)||0.005, B=32;
+  tok=new Tokenizer(text); model=new Model(tok.size,T,16,H);
+  const ids=tok.encode(text), data=makeData(ids,T);
+  const perm=[...Array(data.n).keys()].sort(()=>Math.random()-0.5);
+  const nval=Math.max(1,Math.floor(data.n*0.1)), valIdx=perm.slice(0,nval), trIdx=perm.slice(nval);
+  const vb=Math.min(nval,512), vbatch=batch(data,T,vb,valIdx.slice(0,vb));
+  trainL.length=0; valL.length=0; running=true; stopFlag=false;
+  $('btnTrain').disabled=true; $('btnStop').disabled=false; $('btnGen').disabled=true;
+  let acc=0,cnt=0;
+  for(let s=1;s<=steps && !stopFlag;s++){
+    const idxs=[]; for(let b=0;b<B;b++) idxs.push(trIdx[Math.floor(Math.random()*trIdx.length)]);
+    const bt=batch(data,T,B,idxs);
+    acc+=model.trainStep(bt.X,bt.Y,B,lr); cnt++;
+    if(s%25===0||s===steps){
+      trainL.push([s,acc/cnt]); acc=0; cnt=0;
+      valL.push([s,model.loss(vbatch.X,vbatch.Y,vb)]);
+      $('status').textContent=`Étape ${s}/${steps} — perte ${trainL[trainL.length-1][1].toFixed(3)} (val ${valL[valL.length-1][1].toFixed(3)}) — ${tok.size} caractères distincts, ${model.numParams().toLocaleString('fr')} paramètres`;
+      drawChart();
+      if(s%500===0){ $('btnGen').disabled=false; generate(); }
+      await new Promise(r=>setTimeout(r,0));
     }
-  </script>
+  }
+  running=false; $('btnTrain').disabled=false; $('btnStop').disabled=true; $('btnGen').disabled=false;
+  $('status').textContent+=stopFlag?' — arrêté.':' — terminé ✅';
+  generate();
+}
+
+$('btnTrain').onclick=train;
+$('btnStop').onclick=()=>{stopFlag=true;};
+$('btnGen').onclick=generate;
+</script>
 </body>
 </html>
